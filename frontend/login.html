@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sharp Pencil</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-header">
+            <a href="/" class="logo" style="margin-bottom: 30px; display: inline-block;">Sharp Pencil<span>.</span></a>
+            <h1>Welcome Back</h1>
+            <p style="color: var(--text-muted); margin-top: 10px;">Login to access your personalised dashboard</p>
+        </div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="name@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; border-radius: 12px; margin-top: 20px;">Sign In</button>
+        </form>
+
+        <p id="message" style="margin-top: 20px; text-align: center; color: #d32f2f; font-weight: 600;"></p>
+
+        <div style="text-align: center; margin-top: 40px; font-size: 0.95rem; color: var(--text-muted);">
+            New to Sharp Pencil? <a href="/register/" style="color: var(--primary); font-weight: 700;">Create Account
+                Free</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msgEl = document.getElementById('message');
+
+            msgEl.innerText = 'Signing in...';
+
+            try {
+                const response = await fetch('http://localhost:8000/api/auth/login/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    localStorage.setItem('access', data.access);
+                    window.location.href = '/portal/';
+                } else {
+                    msgEl.innerText = 'Login failed. Check your credentials.';
+                }
+            } catch (err) {
+                msgEl.innerText = 'Server error. Please try again later.';
+            }
+        });
+    </script>
+</body>
+
+</html>

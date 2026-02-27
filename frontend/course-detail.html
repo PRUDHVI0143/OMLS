@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Details | Sharp Pencil</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .syllabus-section {
+            margin-top: 40px;
+        }
+
+        .module-item {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-light);
+        }
+
+        .module-header {
+            padding: 20px;
+            background: #fafafa;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        .lecture-list {
+            border-top: 1px solid var(--border-light);
+        }
+
+        .lecture-item {
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #f5f5f5;
+            transition: 0.2s;
+        }
+
+        .lecture-item:hover {
+            background: #fdf6ff;
+            color: var(--primary);
+        }
+
+        .lecture-item:last-child {
+            border-bottom: none;
+        }
+
+        .play-ball {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-inner">
+                <a href="/" class="logo">Sharp Pencil<span>.</span></a>
+                <a href="/portal/" class="nav-link">Back to Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 60px; padding-bottom: 100px;">
+        <div class="hero-grid" style="grid-template-columns: 2fr 1fr; gap: 60px;">
+            <div id="courseInfo">
+                <span class="course-level" id="cLevel" style="font-size: 1rem;">LEVEL</span>
+                <h1 id="cTitle" style="font-size: 3rem; margin: 10px 0 20px;">Course Title</h1>
+                <p id="cDesc" style="font-size: 1.1rem; color: var(--text-muted); line-height: 1.8;">Loading
+                    description...</p>
+
+                <div class="syllabus-section">
+                    <h3>Course Syllabus</h3>
+                    <div id="moduleContainer" style="margin-top: 20px;">
+                        <!-- Modules injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <div style="position: sticky; top: 120px; height: fit-content;">
+                <div class="auth-container"
+                    style="max-width: 100%; border: 1px solid var(--border-light); padding: 30px;">
+                    <div
+                        style="background: var(--primary-light); height: 180px; border-radius: 12px; margin-bottom: 25px; display: flex; align-items: center; justify-content: center; font-size: 5rem;">
+                        📽️</div>
+                    <div class="stat-value" id="cPrice" style="margin-bottom: 5px;">₹0</div>
+                    <p style="color: var(--text-muted); margin-bottom: 25px;">Full lifetime access on mobile and desktop
+                    </p>
+                    <button id="enrollBtn" class="btn btn-primary" style="width: 100%; border-radius: 10px;">Enroll
+                        Now</button>
+
+                    <div style="margin-top: 30px; font-size: 0.9rem;">
+                        <li style="margin-bottom: 10px;">✅ Certificate of completion</li>
+                        <li style="margin-bottom: 10px;">✅ 12+ Downloadable resources</li>
+                        <li>✅ Regular doubt clearing sessions</li>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const courseId = urlParams.get('id');
+        const token = localStorage.getItem('access');
+
+        async function loadCourse() {
+            if (!courseId) { window.location.href = '/portal/'; return; }
+
+            try {
+                const res = await fetch(`http://localhost:8000/api/courses/courses/${courseId}/`, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                const course = await res.json();
+
+                document.getElementById('cTitle').innerText = course.title;
+                document.getElementById('cLevel').innerText = course.level;
+                document.getElementById('cDesc').innerText = course.description;
+                document.getElementById('cPrice').innerText = course.price == 0 ? 'FREE' : '₹' + course.price;
+
+                const moduleContainer = document.getElementById('moduleContainer');
+
+                // Fetch details for modules (using the endpoint that provides nesting if available)
+                // For now we assume the detail view returns them or we handle it
+                if (course.modules && course.modules.length > 0) {
+                    moduleContainer.innerHTML = course.modules.map(mod => `
+                        <div class="module-item">
+                            <div class="module-header">
+                                <span>${mod.title}</span>
+                                <span style="font-size: 0.8rem; opacity: 0.6;">${mod.lectures.length} Lessons</span>
+                            </div>
+                            <div class="lecture-list">
+                                ${mod.lectures.map(lec => `
+                                    <a href="/lesson/?id=${lec.id}&course=${courseId}" class="lecture-item">
+                                        <div class="play-ball">▶</div>
+                                        <div>
+                                            <p style="font-weight: 600; font-size: 0.95rem;">${lec.title}</p>
+                                            <p style="font-size: 0.8rem; color: var(--text-muted);">Video • ${lec.duration || '15:00'}</p>
+                                        </div>
+                                    </a>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    moduleContainer.innerHTML = '<p>Syllabus being updated. Stay tuned!</p>';
+                }
+
+                // Enroll Logic
+                document.getElementById('enrollBtn').addEventListener('click', async () => {
+                    if (!token) { window.location.href = '/login/'; return; }
+
+                    const enrollRes = await fetch('http://localhost:8000/api/enrollments/enrollments/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ course: courseId })
+                    });
+
+                    if (enrollRes.ok) {
+                        alert('Success! You are now enrolled.');
+                        window.location.reload();
+                    } else {
+                        alert('You are already enrolled or an error occurred.');
+                    }
+                });
+
+            } catch (err) {
+                console.error('Course loading failed');
+            }
+        }
+
+        loadCourse();
+    </script>
+</body>
+
+</html>

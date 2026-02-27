@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watching Lesson | Sharp Pencil</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .player-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            height: calc(100vh - 80px);
+            overflow: hidden;
+        }
+
+        .video-container {
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .video-placeholder {
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-playlist {
+            background: white;
+            border-left: 1px solid var(--border-light);
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .playlist-title {
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .active-lecture {
+            background: #fdf6ff;
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+
+<body style="background: #fbfbfc; overflow: hidden;">
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-inner">
+                <a href="/" class="logo">Sharp Pencil<span>.</span></a>
+                <div style="display: flex; gap: 20px;">
+                    <a href="/portal/" class="nav-link">Dashboard</a>
+                    <button id="markDone" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.8rem;">Mark as
+                        Completed</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="player-layout">
+        <div class="video-container">
+            <div class="video-placeholder">
+                <div style="font-size: 10rem; opacity: 0.2; margin-bottom: 20px;">🎥</div>
+                <h2 id="lTitle">Lesson Title</h2>
+                <p style="opacity: 0.6;">(Video stream would load here)</p>
+            </div>
+        </div>
+
+        <aside class="sidebar-playlist">
+            <h3 class="playlist-title">Course Content</h3>
+            <div id="playlistContainer">
+                <!-- Playlist items injected here -->
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const lectureId = urlParams.get('id');
+        const courseId = urlParams.get('course');
+        const token = localStorage.getItem('access');
+
+        async function initPlayer() {
+            if (!token) { window.location.href = '/login/'; return; }
+
+            try {
+                // Fetch course to get the playlist
+                const res = await fetch(`http://localhost:8000/api/courses/courses/${courseId}/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const course = await res.json();
+
+                // Find current lecture
+                let currentLec = null;
+                const container = document.getElementById('playlistContainer');
+
+                let playlistHTML = '';
+                course.modules.forEach(mod => {
+                    playlistHTML += `<div style="padding: 10px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted);">${mod.title}</div>`;
+                    mod.lectures.forEach(lec => {
+                        const isActive = lec.id == lectureId;
+                        if (isActive) currentLec = lec;
+                        playlistHTML += `
+                            <a href="/lesson/?id=${lec.id}&course=${courseId}" class="pnav-item ${isActive ? 'active' : ''}" style="margin-bottom: 2px; font-size: 0.9rem;">
+                                <span>${isActive ? '▶' : '🔒'}</span> ${lec.title}
+                            </a>
+                        `;
+                    });
+                });
+                container.innerHTML = playlistHTML;
+
+                if (currentLec) {
+                    document.getElementById('lTitle').innerText = currentLec.title;
+                }
+
+            } catch (err) {
+                console.error('Player sync failed');
+            }
+        }
+
+        initPlayer();
+    </script>
+</body>
+
+</html>

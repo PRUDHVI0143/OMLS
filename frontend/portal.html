@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Sharp Pencil</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .hidden {
+            display: none;
+        }
+
+        .section-view {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            padding: 60px;
+            text-align: center;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 20px;
+        }
+
+        .live-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar" style="border-bottom: 1px solid var(--border-light);">
+        <div class="container">
+            <div class="navbar-inner">
+                <a href="/" class="logo">Sharp Pencil<span>.</span></a>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <span id="userName" style="font-weight: 700; color: var(--primary);">Loading...</span>
+                    <button onclick="logout()" class="btn btn-primary"
+                        style="padding: 8px 16px; font-size: 0.8rem;">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="portal-grid">
+        <aside class="portal-nav">
+            <a href="/portal/" class="pnav-item" id="nav-dashboard">🏠 Dashboard</a>
+            <a href="/portal/my-courses/" class="pnav-item" id="nav-my-courses">📚 My Courses</a>
+            <a href="/portal/live-classes/" class="pnav-item" id="nav-live-classes">📅 Live Classes</a>
+            <a href="/portal/mock-tests/" class="pnav-item" id="nav-mock-tests">📝 Mock Tests</a>
+            <a href="/portal/performance/" class="pnav-item" id="nav-performance">📊 Performance</a>
+            <a href="/portal/settings/" class="pnav-item" id="nav-settings">⚙️ Settings</a>
+        </aside>
+
+        <main class="portal-body">
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="section-view hidden">
+                <div class="section-title" style="text-align: left; margin-bottom: 40px;">
+                    <h2 style="font-size: 1.8rem;">Ready to Study, <span class="user-full-name"
+                            style="color: var(--primary);">Student</span>?</h2>
+                    <p>Welcome to your learning experience.</p>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <div class="stat-value">12</div>
+                        <div class="stat-label">Courses Enrolled</div>
+                    </div>
+                    <div class="stat-item" style="border-left-color: #ffc200;">
+                        <div class="stat-value">85%</div>
+                        <div class="stat-label">Average Accuracy</div>
+                    </div>
+                    <div class="stat-item" style="border-left-color: #22c55e;">
+                        <div class="stat-value">1,200</div>
+                        <div class="stat-label">Reward Points</div>
+                    </div>
+                </div>
+                <h3 style="margin-bottom: 25px;">Recommended for You</h3>
+                <div id="courseList" class="course-grid"></div>
+            </div>
+
+            <!-- My Courses View -->
+            <div id="view-my-courses" class="section-view hidden">
+                <h2 style="margin-bottom: 30px;">My Learning Path</h2>
+                <div id="enrolledCourses" class="course-grid">
+                    <div class="empty-state">
+                        <div class="empty-icon">📚</div>
+                        <h3>No Enrolled Courses</h3>
+                        <p>Explore our library and start your journey!</p>
+                        <a href="/portal/" class="btn btn-primary" style="margin-top:20px;">Browse Courses</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Classes View -->
+            <div id="view-live-classes" class="section-view hidden">
+                <h2 style="margin-bottom: 30px;">Upcoming Live Sessions</h2>
+                <div class="live-card">
+                    <div>
+                        <span class="live-indicator"
+                            style="background:white; color:red; padding:2px 10px; border-radius:5px; font-weight:800; margin-bottom:10px; display:inline-block;">LIVE
+                            NOW</span>
+                        <h3>Physics: Laws of Motion</h3>
+                        <p style="opacity:0.8;">with Dr. Vikram Sarabhai</p>
+                    </div>
+                    <button class="btn btn-gold">Join Session</button>
+                </div>
+                <div class="settings-card">
+                    <h4 style="margin-bottom:15px;">Schedule for Today</h4>
+                    <div style="border-left: 2px solid #eee; padding-left: 20px;">
+                        <p><strong>04:00 PM</strong> - Mathematics: Quadratic Equations</p>
+                        <p style="margin-top:10px;"><strong>06:30 PM</strong> - Chemistry: Atomic Structure</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mock Tests View -->
+            <div id="view-mock-tests" class="section-view hidden">
+                <h2 style="margin-bottom: 30px;">Practice & Assessment</h2>
+                <div class="course-grid">
+                    <div class="settings-card">
+                        <div style="font-size: 2rem; margin-bottom:10px;">✍️</div>
+                        <h4>Full Syllabus Test</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin: 10px 0;">3 Hours • 180 Questions
+                        </p>
+                        <button class="btn btn-primary" style="width:100%; font-size:0.8rem;">Start Test</button>
+                    </div>
+                    <div class="settings-card">
+                        <div style="font-size: 2rem; margin-bottom:10px;">🧪</div>
+                        <h4>Science Chapter Test</h4>
+                        <p style="font-size: 0.9rem; color: var(--text-muted); margin: 10px 0;">45 Mins • 30 Questions
+                        </p>
+                        <button class="btn btn-primary" style="width:100%; font-size:0.8rem;">Start Test</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance View -->
+            <div id="view-performance" class="section-view hidden">
+                <h2 style="margin-bottom: 30px;">Your Learning Progress</h2>
+                <div class="stats-row">
+                    <div class="stat-item" style="grid-column: span 2;">
+                        <h4>Overall Mastery</h4>
+                        <div class="progress-ring" style="height:20px; margin-top:20px;">
+                            <div class="progress-fill" style="width: 68%;"></div>
+                        </div>
+                        <p style="margin-top:10px; font-size:0.9rem;">You are better than 72% of students in your grade!
+                        </p>
+                    </div>
+                </div>
+                <div class="settings-card">
+                    <h4 style="margin-bottom:20px;">Subject-wise Analysis</h4>
+                    <div style="display:flex; flex-direction:column; gap:15px;">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                                <span>Maths</span><span>92%</span></div>
+                            <div class="progress-ring">
+                                <div class="progress-fill" style="width:92%; background:#22c55e;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                                <span>Physics</span><span>74%</span></div>
+                            <div class="progress-ring">
+                                <div class="progress-fill" style="width:74%; background:#ffc200;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="view-settings" class="section-view hidden">
+                <h2 style="margin-bottom: 30px;">Account Settings</h2>
+                <div class="settings-card">
+                    <h4 style="margin-bottom:20px;">Profile Information</h4>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control user-full-name-input" value="Loading...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control user-email-input" value="Loading..." disabled>
+                    </div>
+                    <button class="btn btn-primary" onclick="alert('Profile updated!')">Save Changes</button>
+                </div>
+                <div class="settings-card">
+                    <h4 style="margin-bottom:20px; color: #d32f2f;">Privacy & Security</h4>
+                    <button class="btn btn-gold" style="background:#eee; color:#333;">Change Password</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('access');
+
+        async function init() {
+            if (!token) { window.location.href = '/login/'; return; }
+
+            // 1. Identify current path to show correct view
+            const path = window.location.pathname;
+            let currentSection = 'dashboard';
+
+            if (path.includes('my-courses')) currentSection = 'my-courses';
+            else if (path.includes('live-classes')) currentSection = 'live-classes';
+            else if (path.includes('mock-tests')) currentSection = 'mock-tests';
+            else if (path.includes('performance')) currentSection = 'performance';
+            else if (path.includes('settings')) currentSection = 'settings';
+
+            // Show active section and highlight nav
+            document.getElementById(`view-${currentSection}`).classList.remove('hidden');
+            document.getElementById(`nav-${currentSection}`).classList.add('active');
+
+            try {
+                // Fetch User Profile
+                const profileRes = await fetch('http://localhost:8000/api/auth/profile/', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (profileRes.ok) {
+                    const data = await profileRes.json();
+                    document.getElementById('userName').innerText = data.full_name;
+                    document.querySelectorAll('.user-full-name').forEach(el => el.innerText = data.full_name);
+                    const nameInput = document.querySelector('.user-full-name-input');
+                    const emailInput = document.querySelector('.user-email-input');
+                    if (nameInput) nameInput.value = data.full_name;
+                    if (emailInput) emailInput.value = data.email;
+                }
+
+                // Generic Course Fetch for Dashboard
+                if (currentSection === 'dashboard') {
+                    const coursesRes = await fetch('http://localhost:8000/api/courses/courses/', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const coursesData = await coursesRes.json();
+                    const container = document.getElementById('courseList');
+                    container.innerHTML = coursesData.results.map(course => renderCourseCard(course)).join('');
+                }
+
+                // Fetch Enrolled Courses for 'My Courses'
+                if (currentSection === 'my-courses') {
+                    const enrollRes = await fetch('http://localhost:8000/api/enrollments/enrollments/', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const enrollData = await enrollRes.json();
+                    const container = document.getElementById('enrolledCourses');
+                    if (enrollData.results && enrollData.results.length > 0) {
+                        container.innerHTML = enrollData.results.map(enroll => renderCourseCard(enroll.course_details)).join('');
+                    }
+                }
+            } catch (err) {
+                console.error('Portal sync failed', err);
+            }
+        }
+
+        function renderCourseCard(course) {
+            if (!course) return '';
+            return `
+                <div class="course-card">
+                    <div style="background: var(--primary-light); height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem;">📖</div>
+                    <div class="course-body">
+                        <span class="course-level">${course.level}</span>
+                        <h4 style="margin: 10px 0;">${course.title}</h4>
+                        <div class="progress-ring">
+                            <div class="progress-fill" style="width: ${Math.floor(Math.random() * 80 + 20)}%;"></div>
+                        </div>
+                        <button onclick="window.location.href='/course-detail/?id=${course.id}'" class="btn btn-primary" style="width:100%; margin-top:15px; border-radius:8px;">Continue</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function logout() {
+            localStorage.removeItem('access');
+            window.location.href = '/login/';
+        }
+
+        // Prevent page reload on nav click, but we are using real URLs so it's fine.
+        // If we wanted SPA, we'd handle it here. But simple Multi-page is safer for this state.
+        init();
+    </script>
+</body>
+
+</html>

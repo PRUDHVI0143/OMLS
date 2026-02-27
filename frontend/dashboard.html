@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | OCMS Learning Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-logo">OCMS<span>.</span></div>
+        <div style="display: flex; gap: 2rem; align-items: center;">
+            <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600;">Welcome back,</span>
+                <span id="userName" style="font-weight: 700; color: var(--primary);">Loading...</span>
+            </div>
+            <button class="btn btn-primary" onclick="logout()"
+                style="padding: 0.6rem 1.5rem; border-radius: 50px;">Logout</button>
+        </div>
+    </nav>
+
+    <section class="hero" style="min-height: 40vh; padding: 60px 5%;">
+        <div class="hero-content">
+            <h1 style="font-size: 2.8rem;">Master Your Subjects with <br><span
+                    style="color: var(--primary-light);">Interactive Learning</span></h1>
+            <p>Comprehensive study material and expert guidance tailored just for you.</p>
+        </div>
+        <div style="font-size: 8rem; opacity: 0.1;">📚</div>
+    </section>
+
+    <div class="container">
+        <div class="section-title">
+            <h2>Recommended for You</h2>
+            <p>Based on your interests and recent activity</p>
+        </div>
+
+        <div id="courseList" class="course-grid">
+            <!-- Dynamic course injection -->
+        </div>
+    </div>
+
+    <script>
+        async function init() {
+            const token = localStorage.getItem('access');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            try {
+                // Fetch Profile
+                const profileRes = await fetch('http://localhost:8000/api/auth/profile/', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (profileRes.ok) {
+                    const profileData = await profileRes.json();
+                    document.getElementById('userName').innerText = profileData.full_name;
+                } else {
+                    window.location.href = 'login.html';
+                }
+
+                // Fetch Courses
+                const coursesRes = await fetch('http://localhost:8000/api/courses/', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const coursesData = await coursesRes.json();
+
+                const container = document.getElementById('courseList');
+                if (coursesData.results.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; width:100%; grid-column: 1/-1;">No courses available yet.</p>';
+                    return;
+                }
+
+                container.innerHTML = coursesData.results.map(course => `
+                    <div class="course-card">
+                        <div class="course-banner">
+                            📖
+                        </div>
+                        <div class="course-body">
+                            <div class="course-level">${course.level} Content</div>
+                            <h3 style="margin-bottom: 0.8rem; min-height: 3rem;">${course.title}</h3>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem; height: 3rem; overflow: hidden;">
+                                ${course.description}
+                            </p>
+                            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; padding-top: 1rem;">
+                                <div class="course-price">${course.price == 0 ? 'FREE' : '₹' + course.price}</div>
+                                <button class="btn btn-accent" onclick="enroll(${course.id})" style="padding: 0.5rem 1.2rem; font-size: 0.9rem; border-radius: 6px;">
+                                    View Details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Data sync failed', err);
+            }
+        }
+
+        async function enroll(courseId) {
+            const token = localStorage.getItem('access');
+            const res = await fetch('http://localhost:8000/api/enroll/', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ course: courseId })
+            });
+
+            if (res.ok) {
+                alert('Success! Course added to your library.');
+            } else {
+                const data = await res.json();
+                alert(data.non_field_errors || 'Error enrolling in course.');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('access');
+            localStorage.removeItem('refresh');
+            window.location.href = 'login.html';
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
